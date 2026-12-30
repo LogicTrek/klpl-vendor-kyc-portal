@@ -1,26 +1,187 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+
+  --klpl-canvas: light-dark(#F7F8FA, #0B1120);
+  --klpl-surface: light-dark(#FFFFFF, #111827);
+  --klpl-surface-muted: light-dark(#F7F8FA, #1E293B);
+  --klpl-border: light-dark(#E4E7EC, #263244);
+  --klpl-ink: light-dark(#0F172A, #F1F5F9);
+  --klpl-ink-secondary: light-dark(#475569, #94A3B8);
+  --klpl-cobalt: light-dark(#1D4ED8, #3B82F6);
+  --klpl-amber: light-dark(#B45309, #F59E0B);
+  --klpl-emerald: light-dark(#047857, #10B981);
+  --klpl-crimson: light-dark(#B91C1C, #EF4444);
+  --klpl-bg-tint: light-dark(rgba(247, 248, 250, 0.22), rgba(11, 17, 32, 0.88));
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--klpl-canvas);
+  --color-foreground: var(--klpl-ink);
+  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--klpl-canvas);
+  background-image:
+    linear-gradient(var(--klpl-bg-tint), var(--klpl-bg-tint)),
+    url("/klpl-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: var(--klpl-ink);
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dual-mode surface & ink mapping so all cards, inputs, and tables adapt cleanly */
+header.bg-white\/95 {
+  background-color: light-dark(rgba(255, 255, 255, 0.95), rgba(17, 24, 39, 0.92)) !important;
+}
+
+.bg-white {
+  background-color: var(--klpl-surface) !important;
+}
+
+.bg-\[\#F7F8FA\],
+.bg-slate-50 {
+  background-color: var(--klpl-surface-muted) !important;
+}
+
+.bg-slate-100 {
+  background-color: light-dark(#F1F5F9, #1E293B) !important;
+}
+
+.bg-slate-200 {
+  background-color: light-dark(#E2E8F0, #334155) !important;
+}
+
+.border-\[\#E4E7EC\],
+.border-slate-200,
+.border-slate-300 {
+  border-color: var(--klpl-border) !important;
+}
+
+.text-\[\#0F172A\] {
+  color: var(--klpl-ink) !important;
+}
+
+.text-\[\#475569\],
+.text-slate-600 {
+  color: var(--klpl-ink-secondary) !important;
+}
+
+.bg-\[\#EFF6FF\] {
+  background-color: light-dark(#EFF6FF, rgba(29, 78, 216, 0.18)) !important;
+}
+
+.text-\[\#1D4ED8\] {
+  color: var(--klpl-cobalt) !important;
+}
+
+.hover\:bg-slate-50:hover,
+.hover\:bg-slate-100:hover {
+  background-color: light-dark(#F8FAFC, #1E293B) !important;
+}
+
+input,
+select,
+textarea {
+  background-color: var(--klpl-surface);
+  color: var(--klpl-ink);
+}
+
+/* Modern Web Guidance: Accessible Focus & :user-invalid styling */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--klpl-cobalt);
+  outline-offset: 2px;
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+  border-color: var(--klpl-crimson);
+}
+
+/* Modern Web Guidance: Modal dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+/* Visually hidden utility for screen-reader live announcements */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Print-ready PDF sheet rules (always force crisp light theme for A4 PDF) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  :root {
+    color-scheme: light !important;
+    --klpl-canvas: #FFFFFF;
+    --klpl-surface: #FFFFFF;
+    --klpl-surface-muted: #F7F8FA;
+    --klpl-border: #CBD5E1;
+    --klpl-ink: #0F172A;
+    --klpl-ink-secondary: #475569;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: 1px solid #CBD5E1 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 16px;
+  }
+
+  .print-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
 }
